@@ -1,0 +1,55 @@
+# Git
+.git
+.gitignore
+.gitattributes
+
+# Виртуальные окружения и кэши Python
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.egg-info
+
+# IDE / редакторы
+.vscode
+.idea
+*.swp
+*.swo
+
+# Временные файлы
+tmp
+*.log
+
+# Секреты — никогда в образ!
+.env
+.env.*
+!.env.example
+
+# Документация (в образе не нужна)
+docs
+README.md
+
+# Docker (чтобы избежать рекурсии)
+docker-compose*.yml
+Dockerfile
+.dockerignore
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Тестовые артефакты
+htmlcov
+coverage.xml
+.coverage
+
+# proxy/mtg.toml генерится в рантайме на хосте
+proxy/mtg.toml
+
+# Локальные бэкапы
+backups

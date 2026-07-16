@@ -1,0 +1,55 @@
+[project]
+name = "bot"
+version = "0.1.0"
+description = "MTProto proxy service Telegram bot"
+requires-python = ">=3.12"
+dependencies = [
+    # 3.25 — первая версия с полем InlineKeyboardButton.style (Bot API 9.4)
+    "aiogram>=3.27,<4",
+    "sqlalchemy[asyncio]>=2.0,<3",
+    "asyncpg>=0.30",
+    "alembic>=1.15",
+    "pydantic>=2.0,<3",
+    "pydantic-settings>=2.0,<3",
+    "apscheduler>=3.10,<4",
+    "python-dotenv>=1.0",
+    "aiocryptopay>=0.4,<1",
+    "aiohttp>=3.9,<4",
+    "qrcode[pil]>=8.0,<9",
+    "sentry-sdk[aiohttp]>=2.0,<3",
+    "structlog>=24.0,<26",
+    # psycopg2 нужен в runtime: alembic upgrade head в entrypoint.sh
+    # использует синхронный драйвер (postgresql+psycopg2://)
+    "psycopg2-binary>=2.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "mypy==1.18.2",
+    "ruff==0.14.3",
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    # aiogram 3.27 разрешает aiohttp>=3.11 — pytest-aiohttp 1.1 совместим.
+    "pytest-aiohttp>=1.1",
+    "testcontainers[postgres]>=4.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Hatchling не угадывает макет проекта без src/ — явно указываем пакеты.
+# Нужно только чтобы `uv pip install .` в Docker builder собрало wheel
+# с зависимостями; сами модули копируются напрямую через COPY в runtime.
+[tool.hatch.build.targets.wheel]
+packages = ["bot", "db", "proxy"]

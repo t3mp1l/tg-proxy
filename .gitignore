@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Project
+tmp/
+
+# mtg-multi рантайм-конфиг (содержит секреты юзеров!)
+proxy/mtg.toml
+
+# SSH backup keys / DB dumps
+*.bak.*
+*.sql.gz
+*.dump

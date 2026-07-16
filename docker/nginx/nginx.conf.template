@@ -1,0 +1,61 @@
+# Шаблон. ${WEBHOOK_DOMAIN} подставляется через envsubst при старте.
+
+# HTTP :80 — только ACME challenge (Let's Encrypt) + редирект на HTTPS
+server {
+    listen 80;
+    server_name ${WEBHOOK_DOMAIN};
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host:8443$request_uri;
+    }
+}
+
+# HTTPS :8443 — webhook endpoints (CryptoBot, Lava) + health
+server {
+    listen 8443 ssl;
+    http2 on;
+    server_name ${WEBHOOK_DOMAIN};
+
+    ssl_certificate     /etc/letsencrypt/live/${WEBHOOK_DOMAIN}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${WEBHOOK_DOMAIN}/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    # Защита: webhook-и — короткие POST'ы, не больше 64K
+    client_max_body_size 64k;
+
+    # Логи
+    access_log /var/log/nginx/access.log;
+    error_log  /var/log/nginx/error.log warn;
+
+    location /cryptopay/webhook {
+        proxy_pass http://bot:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location /lava/webhook {
+        proxy_pass http://bot:8080;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location /health {
+        proxy_pass http://bot:8080;
+        access_log off;
+    }
+
+    # Всё остальное — 404, не светим лишнего
+    location / {
+        return 404;
+    }
+}
