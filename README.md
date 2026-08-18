@@ -1,54 +1,41 @@
 # Droog Proxy
 
-Telegram-бот с оплатой подписки для доступа к MTProto/VPN-прокси. Сервис ориентирован на пользователей, которым нужен стабильный доступ к Telegram в условиях блокировок и DPI-фильтрации.
+Telegram-бот с платной подпиской на доступ к MTProto/VPN-прокси. Рассчитан на тех, кому нужен стабильный Telegram там, где мешают блокировки и DPI.
 
 ## Возможности
 
-- Подписочная модель (1/3/12 месяцев) с пробным периодом и реферальной программой
-- Приём оплаты: CryptoBot, Telegram Stars, Lava.ru (карты + СБП)
-- Автоматические уведомления об истечении подписки
-- MTProto-прокси на `mtg-multi` с Fake TLS маскировкой под DPI
-- Двухрежимная выдача ссылок: прямая (для чёрных списков) + relay через отдельный сервер (для белых списков по IP)
-- Rolling restart прокси-контейнеров без разрыва активных пользовательских соединений
-- Наблюдаемость: структурированное логирование (`structlog`) + мониторинг ошибок (Sentry)
-- Ежедневные бэкапы PostgreSQL (локально, опционально в S3-совместимое хранилище)
+- Подписка на 1/3/12 месяцев, с пробным периодом и рефералкой
+- Оплата через CryptoBot, Telegram Stars и Lava.ru (карты + СБП)
+- Автоуведомления об истечении подписки
+- MTProto-прокси на `mtg-multi` с маскировкой под Fake TLS
+- Две схемы выдачи ссылок: прямая (для чёрных списков) и relay через отдельный сервер (для белых списков по IP)
+- Rolling restart контейнеров прокси, не рвущий активные соединения
+- Логи через `structlog`, ошибки в Sentry
+- Ежедневные бэкапы PostgreSQL — локально и, по желанию, в S3-совместимое хранилище
 
 ## Стек
 
-- **Python 3.12**, `aiogram 3` (асинхронный Telegram-бот)
-- **SQLAlchemy 2.0 (async) + Alembic** — БД и миграции
-- **PostgreSQL 16**
-- **APScheduler** — фоновые задачи (уведомления, отзыв доступа по истечении подписки)
-- **aiocryptopay**, **Lava.ru API** — интеграции платежей
-- **mtg-multi** (Go) — MTProto-прокси с поддержкой множества секретов
-- **Docker + docker-compose**, **nginx**, **Let's Encrypt** — деплой
+Бот на `aiogram 3` (Python 3.12), данные в PostgreSQL 16 через async SQLAlchemy 2.0 с миграциями Alembic. Фоновые задачи (уведомления, отзыв доступа) крутит APScheduler. Платежи — `aiocryptopay` и Lava.ru API. Сам прокси — `mtg-multi` (Go) с поддержкой множества секретов. Деплой: Docker + docker-compose, nginx, Let's Encrypt.
 
-## Статус проекта
+## Статус
 
-Идёт миграция с self-hosted MTProto-прокси (`mtg-multi`) на VPN-бэкенд через **Marzban** (VLESS / Hysteria2 / Shadowsocks-2022) — подробности в [docs/MARZBAN_MIGRATION.md](docs/MARZBAN_MIGRATION.md).
+Сейчас переезжаю с self-hosted `mtg-multi` на VPN-бэкенд через Marzban (VLESS / Hysteria2 / Shadowsocks-2022). Детали — в [docs/MARZBAN_MIGRATION.md](docs/MARZBAN_MIGRATION.md).
 
 ## Деплой
 
-Пошаговая инструкция — [docs/DEPLOY.md](docs/DEPLOY.md).
+Пошагово расписано в [docs/DEPLOY.md](docs/DEPLOY.md).
 
-## Быстрый старт (локально)
+## Локальный запуск
 
 ```bash
-# Создать venv и установить зависимости
 python -m uv venv .venv
-source .venv/Scripts/activate  # Windows (Git Bash)
+source .venv/Scripts/activate   # Windows (Git Bash)
 uv pip install -e ".[dev]"
 
-# Заполнить .env
 cp .env.example .env
 
-# Поднять PostgreSQL (нужен Docker)
-docker compose up -d postgres
-
-# Применить миграции
+docker compose up -d postgres   # нужен Docker
 python -m alembic upgrade head
-
-# Запустить бота
 python -m bot.main
 ```
 
